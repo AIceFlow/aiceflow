@@ -1,10 +1,10 @@
 /*
- * Kapitel 06: Drill-down bis zur Modell-Begründung. Die Ebenen öffnen sich beim Scrollen
+ * Kapitel 07: Drill-down bis zur Modell-Begründung. Die Ebenen öffnen sich beim Scrollen
  * (Aktion → Entscheidung → Modell-Begründung). Ein Klick auf eine Rolle zeigt, was diese
  * Rolle sieht; tiefere Ebenen bleiben dann geschlossen.
  */
-export const DRILL_P = [5.72, 5.77, 5.82];   // Aktion, Entscheidung, Modell-Begründung
-const IN_CHAPTER = (p) => p >= DRILL_P[0] - 0.02 && p < 5.97;
+export const DRILL_P = [6.72, 6.77, 6.82];   // Aktion, Entscheidung, Modell-Begründung
+const IN_CHAPTER = (p) => p >= DRILL_P[0] - 0.02 && p < 6.97;
 
 export function createDrill({ panel, roleBtns, levels, onRole }) {
   let userRole = null;

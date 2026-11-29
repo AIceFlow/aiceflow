@@ -35,10 +35,10 @@ npm run preview    # Preview production build
 **App shell** (`src/App.tsx`): Wraps the app in QueryClientProvider → LanguageProvider → TooltipProvider → BrowserRouter. CookieBanner sits outside the router.
 
 **Home page** (`src/pages/Index.tsx`): `<Landing />` + `<SiteFooter />` from `src/components/landing/`.
-`Landing` injects `src/landing/markup.html` (raw HTML: SVG stage, nine-chapter scroll story (chapter 08 „ChatGPT, Claude und n8n“: two chat windows since 2026-11-11 and an n8n window since 2026-11-21, whose requests run through the Gateway, the chats into the ERP, the n8n flow into the DMS; OpenAI, Claude and n8n marks from simple-icons, used at the user's request; the film shows only the two chats), Angebot,
+`Landing` injects `src/landing/markup.html` (raw HTML: SVG stage, ten-chapter scroll story (chapter 06 „Prompt Injection“ since 2026-11-29, see below; chapter 09 „ChatGPT, Claude und n8n“: two chat windows since 2026-11-11 and an n8n window since 2026-11-21, whose requests run through the Gateway, the chats into the ERP, the n8n flow into the DMS; OpenAI, Claude and n8n marks from simple-icons, used at the user's request; the film shows only the two chats), Angebot,
 Trace, Einsatz, Anbindung, Betrieb, Pilot, Team, Termin, film dialog) and calls `initLanding()` from
 `src/landing/initLanding.js`, which wires the vanilla modules (`stage.js`, `story.js`, `approval.js`,
-`drill.js`, `trace.js`, `connectors.js`, `film.js`, `booking.js`; GSAP ScrollTrigger + Lenis) and returns a teardown
+`inspection.js`, `drill.js`, `trace.js`, `connectors.js`, `film.js`, `booking.js`; GSAP ScrollTrigger + Lenis) and returns a teardown
 that is run when the route changes. Styles: `src/landing/landing.css` (plain CSS; colors and fonts from
 the design-system tokens since 2026-11-15, see Styling). Change the page in `../governance-layer` first, then copy markup,
 modules and CSS over (paths for `logo/`, `film/`, `team/` are absolute here). The former sections
@@ -75,12 +75,32 @@ stage the sign and the spark fade in via `{{agN.sign}}` / `{{agN.led}}` (`stage-
 Angebot pictures and the Einsatz list use the symbols `agent-rechnung`, `agent-einkauf`, `agent-vertrieb`,
 `agent-own` at the top of `markup.html`. The film and its thumbnails still show the robots.
 
+**Prompt Injection** (chapter 06, since 2026-11-29, between Freigabe und Aufsicht and Trace): shows that the
+Gateway itself deals with instructions hidden in content from outside. It is not a fifth level; level 04
+(Anbindung) carries the chip „SCHUTZ VOR PROMPT INJECTION“ during the chapter. Two e-mails from outside arrive
+one after the other and rise on the Vertriebs-Agent's wire to level 04. They look the same. A blue edge sweeps
+across the plate for each. The first is clean: blue check, tag „DURCHGELASSEN“, it runs on to the agent
+without a stop. The second carries a hidden instruction: cross and tag „PROMPT INJECTION“ in the stop color,
+the plate is edged in the stop color, the e-mail stays at level 04 and never reaches the agent; the panel
+`#inspection` says „Verweigert“. Nobody has to approve anything in this chapter, and nothing runs on time.
+Timings: `CHECK_P` in `stage.js` (checked, let through, refused) and the `cm` / `scan` / `deny` values in
+`scene()`; `inspection.js` opens the panel and lights the three steps in the text column.
+Two decisions of the user (2026-11-29) after a first version: (1) that version marked everything from outside
+as „Fremdinhalt“ and held the agent's next action for a human. Rejected: most of what companies automate comes
+from outside (invoices by e-mail), so it read as „I have to approve everything, what is easier then“. The
+chapter must show that clean input passes without a question and that the Gateway handles the attack itself.
+(2) The page says „Prompt Injection“ by name, in eyebrow, headline, lead and on the stage, although the
+Glossar avoids „Prompt“: it is a known risk that non-technical readers know by this name.
+When this chapter was built the Gateway did not have this function yet (in progress, per the user). The
+chapter exists only here: not in `../governance-layer`, not on the canvas and not in the film (`FILM_T[5]` is
+`null`, so the progress bar shows no film jump there).
+
 **Scroll pace of the story** (since 2026-11-21): `story.js` maps the scroll position to the story position
 `p` through the table `PACE` (how much scroll way each stretch of `p` gets), not linearly. Dense stretches
 (the four layers, the drill-down levels, the three windows) get more way, idle ones less, and at each
 chapter's settled state (`TARGET` in `stage.js`) the story holds for a while. The stage timings are
 unchanged: to change the pace, edit `PACE`, not the `seg(p, …)` values in `stage.js`. The total length is
-`--chapter-vh` in `landing.css` (156 desktop, 140 compact) and should stay near (sum of `PACE` + 100) / 9.
+`--chapter-vh` in `landing.css` (161 desktop, 144 compact) and should stay near (sum of `PACE` + 100) / 10.
 The story follows the scroll at no more than `FOLLOW` way units per second, so a fast swipe plays out
 instead of skipping; while the stage is off screen it follows at once. Jumps (`scrollToP`) land in the
 middle of a hold. Chapter 05 (approval, booking, oversight) runs on time, not on scroll, so on the first

@@ -2,17 +2,19 @@
  * Bühne des Governance Gateway: schiefe Parallelprojektion (Kabinett, 35°) als SVG,
  * gerendert mit Verläufen, weichen Schatten, Licht und fließenden Impulsen.
  * Das Markup kommt aus stage-markup.js; scene() berechnet alle Platzhalterwerte aus
- * p ∈ [0, 9]. Nur die Freigabe (release 0 … 1) ist zeitbasiert.
+ * p ∈ [0, 10]. Nur die Freigabe (release 0 … 1) ist zeitbasiert.
  * Weltkoordinaten: x nach rechts, y nach hinten, z nach oben.
  */
 import { MARKUP } from './stage-markup.js';
 
 export const GATE = 2.28;                        // Gateway rastet als eine Schicht ein
 export const SNAP = [2.6, 2.67, 2.74, 2.81];     // Ebene k ist aufgeklappt und beschriftet
-export const DOCK = 6.5;                         // eigener Agent dockt an
+// Prompt Injection (Kapitel 06): Ebene 04 prüft die erste E-Mail, lässt sie durch, verweigert die zweite
+export const CHECK_P = [5.2, 5.29, 5.67];
+export const DOCK = 7.5;                         // eigener Agent dockt an
 // Eingeschwungener Zustand je Kapitel: Ziel für Sprungmarken und Reduced Motion
-export const CHAT = 7.3;                         // Fenster (ChatGPT, Claude, n8n) docken an
-export const TARGET = [0.15, 1.82, 2.9, 3.6, 4.62, 5.86, 6.84, 7.8, 8.7];
+export const CHAT = 8.3;                         // Fenster (ChatGPT, Claude, n8n) docken an
+export const TARGET = [0.15, 1.82, 2.9, 3.6, 4.62, 5.8, 6.86, 7.84, 8.8, 9.7];
 
 const CX = 880, CY = 720, S = 70;
 const KX = 0.5 * Math.cos((35 * Math.PI) / 180);
@@ -26,10 +28,10 @@ const AGENT_X = [0, -2.6, 2.6];                   // Rechnungs-, Vertriebs-, Ein
 const ORDER = [1, 0, 2];                          // Reihenfolge der Agents von links nach rechts
 const SYS_X = [-2.6, 0, 2.6];                     // E-Mail, ERP, DMS
 const TRACE = [[-1.95, 0.9, 0.5], [-1.95, 0.9, 6.1], [0, 0.9, 6.1], [0, WY, ZB], [0, WY, 0.5]];
-const TRACE_P = [5.08, 5.7];
+const TRACE_P = [6.08, 6.7];
 // eigener Agent: durch das Gateway, dicht unter Ebene 04 hinüber in die Buchse des DMS
 const OWN = [[5.0, WY, ZB], [5.0, WY, 0.75], [2.6, WY, 0.75], [2.6, WY, 0.5]];
-// Fenster über der Agent-Reihe (Kapitel 08): ChatGPT und Claude zwischen den Agents, n8n rechts daneben.
+// Fenster über der Agent-Reihe (Kapitel 09): ChatGPT und Claude zwischen den Agents, n8n rechts daneben.
 // Jede Leitung läuft durch das Gateway und dicht unter Ebene 04 in ihr System: die Chats ins ERP, n8n ins DMS
 // (tiefer als die Leitung des eigenen Agents, die denselben Weg nimmt).
 const CHAT_X = [-1.3, 1.3, 3.9], ZC = 7.255, CHAT_S = 1.18;
@@ -165,9 +167,9 @@ function addWire(out, path, head, plates) {
 /* Alle Platzhalterwerte für einen Zustand. k skaliert Beschriftungen (mobil größer). */
 function scene(p, approved, release, k, intro) {
   const v = { k: r3(k), ka: r3(Math.min(k, 1.12)), markInk: MARK_SM.ink, markBlue: MARK_SM.blue };
-  /* Kapitel 08: die Namen der Agents treten zurück, solange die Chatfenster darüber stehen */
-  const chatOn = seg(p, 7.04, 7.14) * (1 - seg(p, 7.93, 8.0));
-  const cardKeep = 1 - seg(p, 7.02, 7.12);          // die Karten räumen den Platz und kommen nicht wieder
+  /* Kapitel 09: die Namen der Agents treten zurück, solange die Chatfenster darüber stehen */
+  const chatOn = seg(p, 8.04, 8.14) * (1 - seg(p, 8.93, 9.0));
+  const cardKeep = 1 - seg(p, 8.02, 8.12);          // die Karten räumen den Platz und kommen nicht wieder
 
   /* Einstieg: das laufende System mit der Kontrollschicht. Beim Laden fällt die Schicht in ihre
      Passung (intro, zeitbasiert), dann laufen die Leitungen hindurch. Beim Scrollen hebt sie sich
@@ -181,16 +183,26 @@ function scene(p, approved, release, k, intro) {
   /* Rechnung (Kapitel 05) – bestimmt auch den Zustand von Ebene 03 */
   const fall = seg(p, 4.08, 4.4);
   const rel = approved && p >= 4.4;
-  const hold = rel ? 1 - seg(release, 0, 0.2) : fall >= 1 ? 1 : 0;
+  const hold = (rel ? 1 - seg(release, 0, 0.2) : fall >= 1 ? 1 : 0) * (1 - seg(p, 5.0, 5.03));
+
+  /* Prompt Injection (Kapitel 06): Ebene 04 prüft jede E-Mail von außen. Die erste ist sauber und läuft
+     durch, die zweite trägt eine versteckte Anweisung und kommt nicht weiter. */
+  const ckOut = 1 - seg(p, 5.93, 5.99);
+  const ckOn = seg(p, 5.04, 5.1) * ckOut;                                       // Ebene 04 nennt ihren Schutz
+  const ckScan = Math.max(
+    seg(p, CHECK_P[0], CHECK_P[0] + 0.02) * (1 - seg(p, CHECK_P[1], CHECK_P[1] + 0.05)),
+    seg(p, 5.6, 5.62) * (1 - seg(p, CHECK_P[2], CHECK_P[2] + 0.04)),
+  );
+  const ckNo = seg(p, CHECK_P[2], CHECK_P[2] + 0.02) * ckOut;                   // verweigert
 
   /* Gateway: eine Schicht fällt in ihre Passung und rastet ein, klappt dann in vier Ebenen auf
      und schließt sich in der Totale wieder. */
-  const X1 = lerp(3.8, 5.9, smooth(seg(p, 6.42, 6.7)));
+  const X1 = lerp(3.8, 5.9, smooth(seg(p, 7.42, 7.7)));
   const actId = seg(p, 3.02, 3.15) * (1 - seg(p, 3.88, 3.98));     // Kapitel 04: Identität und Berechtigungen
-  const trF = seg(p, 5.02, 5.15) * (1 - seg(p, 5.92, 6.02));       // Kapitel 06: Trace läuft durch alle Ebenen
+  const trF = seg(p, 6.02, 6.15) * (1 - seg(p, 6.92, 7.02));       // Kapitel 07: Trace läuft durch alle Ebenen
   const drop = Math.max(seg(p, 2.08, GATE), hGate);
   const dzDrop = (1 - easeOut(drop)) * 0.9;
-  const ex = smooth(seg(p, 2.42, 2.7)) * (1 - smooth(seg(p, 8.0, 8.3)));
+  const ex = smooth(seg(p, 2.42, 2.7)) * (1 - smooth(seg(p, 9.0, 9.3)));
   const gwOp = smooth(seg(drop, 0, 0.45));
   const plates = PLATE_Z.map((z, i) => {
     const zb = lerp(GW_TOP - (i + 1) * T, z, ex) + dzDrop;
@@ -201,17 +213,27 @@ function scene(p, approved, release, k, intro) {
     const sil = silhouette(X0, X1, 0, D, pl.zb, pl.zt);
     const fl = P(X0, 0, pl.zt), fr = P(X1, 0, pl.zt), br = P(X1, D, pl.zt), brb = P(X1, D, pl.zb);
     const flash = seg(p, SNAP[i], SNAP[i] + 0.01) * (1 - seg(p, SNAP[i] + 0.04, SNAP[i] + 0.12));
-    const act = i <= 1 ? actId : 0;
+    const act = i <= 1 ? actId : i === 3 ? ckScan : 0;
     v[`pl${i}`] = {
       op: r3(gwOp), top: b.top, side: b.side, sil: pts(sil), shadow: pts(shiftY(sil, 18)),
       fx: r1(fl[0]), fy: r1(fl[1]), fw: r1(fr[0] - fl[0]),
       hl: `M${r1(fl[0])} ${r1(fl[1] + 0.5)}H${r1(fr[0])}L${r1(br[0])} ${r1(br[1] + 0.5)}`,
       lo: `M${r1(fl[0])} ${r1(fl[1] + 20.5)}H${r1(fr[0])}L${r1(brb[0])} ${r1(brb[1] - 0.5)}`,
-      act: r3(act * 0.55), hold: i === 2 ? r3(hold) : 0, flash: r3(Math.max(flash, 0.45 * trF)),
+      act: r3(act * 0.55), hold: i === 2 ? r3(hold) : 0,
+      flash: r3(Math.max(flash, 0.45 * trF, i === 3 ? 0.8 * ckScan : 0)),
+      deny: i === 3 ? r3(ckNo) : 0, denyGlow: i === 3 ? r3(0.4 * ckNo) : 0, guard: i === 3 ? r3(ckOn) : 0,
       tx: r1(fl[0] + 12), ty: r1(fl[1] + 14.5),
       txtOp: r3(seg(p, SNAP[i] - 0.04, SNAP[i]) * seg(ex, 0.6, 0.95)),
     };
   });
+  /* Prüfkante: läuft für jede der beiden E-Mails einmal von links nach rechts über Ebene 04 */
+  const kz = plates[3].zt, kx = lerp(X0, X1 + 1.6, p < 5.45 ? seg(p, CHECK_P[0], 5.27) : seg(p, 5.6, CHECK_P[2]));
+  const ka = Math.max(X0, kx - 1.6), kb = Math.min(X1, kx);
+  const kf = P(ka, 0, kz), kg = P(kb, 0, kz), kh = P(kb, D, kz);
+  v.scan = {
+    op: r3(ckScan), top: pts([kf, kg, kh, P(ka, D, kz)]), fx: r1(kf[0]), fw: r1(Math.max(0, kg[0] - kf[0])),
+    edge: kx < X1 ? `M${r1(kh[0])} ${r1(kh[1])}L${r1(kg[0])} ${r1(kg[1])}v21` : '',
+  };
   const gb = GW_TOP - 4 * T + dzDrop, gt = GW_TOP + dzDrop;
   const gbx = box(X0, X1, 0, D, gb, gt), gsil = silhouette(X0, X1, 0, D, gb, gt);
   const gfl = P(X0, 0, gt), gfr = P(X1, 0, gt), gbr = P(X1, D, gt);
@@ -276,13 +298,13 @@ function scene(p, approved, release, k, intro) {
     addWire(bOrd, [[x, WY, ZB], [x, WY, 0.5]], h, plates);
     plates.forEach((pl) => { if (pl.solid && h * (ZB - 0.5) >= ZB - pl.zt) bPort[bandOf(pl.zt, plates)] += port([x, WY, pl.zt]); });
   });
-  const oh = seg(p, 6.62, 6.82);
+  const oh = seg(p, 7.62, 7.82);
   addWire(bOwn, OWN, oh, plates);
   plates.forEach((pl) => { if (pl.solid && oh * OWN_TOTAL >= ZB - pl.zt) bOPort[bandOf(pl.zt, plates)] += port([5.0, WY, pl.zt]); });
   /* Fenster: blenden nacheinander ein, die Leitung läuft durch alle Ebenen in ihr System, dann kommt die Antwort */
   CHAT_W.forEach((path, i) => {
-    const a = 7.1 + i * 0.08, out = 1 - seg(p, 7.93, 8.0);
-    const inn = seg(p, a, a + 0.14), back = 7.58 + i * 0.06;
+    const a = 8.1 + i * 0.08, out = 1 - seg(p, 8.93, 9.0);
+    const inn = seg(p, a, a + 0.14), back = 8.58 + i * 0.06;
     const head = seg(p, CHAT + i * 0.06, CHAT + 0.22 + i * 0.06) * out;
     addWire(bChat, path, head, plates);
     const L = cum(path), tot = L[L.length - 1];
@@ -303,7 +325,7 @@ function scene(p, approved, release, k, intro) {
     if (th >= (TL[3] + ZB - pl.zt) / TT) bTPort[bnd] += port([0, WY, pl.zt]);
   });
   for (let b = 0; b < 5; b++) v[`b${b}`] = { ord: bOrd[b], own: bOwn[b], chat: bChat[b], cport: bCPort[b], port: bPort[b], oport: bOPort[b], tr: bTr[b], tport: bTPort[b] };
-  const ordOp = 1 - 0.65 * trF, trOp = 1 - 0.5 * seg(p, 6.0, 6.3);
+  const ordOp = 1 - 0.65 * trF, trOp = 1 - 0.5 * seg(p, 7.0, 7.3);
   v.ordOp = r3(ordOp);
   v.ordBase = r3(ordOp * 0.9);
   v.trOp = r3(trOp);
@@ -311,6 +333,8 @@ function scene(p, approved, release, k, intro) {
 
   const hp = P(0, WY, PLATE_Z[2] + T);
   v.held = { op: r3(hold), cx: r1(hp[0]), cy: r1(hp[1]) };
+  const np = P(AGENT_X[1], WY, plates[3].zt);
+  v.deny = { op: r3(ckNo), cx: r1(np[0]), cy: r1(np[1]) };
 
   /* Agents: erscheinen beim Laden nacheinander mit leichtem Nachschwingen, dann leuchten Zeichen und Lämpchen */
   AGENT_X.forEach((x, i) => {
@@ -321,24 +345,25 @@ function scene(p, approved, release, k, intro) {
       op: r3(seg(am, 0, 0.25)), sc: r3(0.55 + 0.45 * backOut(seg(am, 0, 0.7))),
       sign: r3(seg(am, 0.55, 0.8)), led: r3(seg(am, 0.7, 1)),
       nameOp: r3(seg(am, 0.75, 1) * (1 - chatOn)), nameY: r1(lerp(-48, -93, id)), cardOp: r3(id),
+      read: i === 1 ? r3(seg(p, 5.4, 5.43) * (1 - seg(p, 5.43, 5.5))) : 0,   // der Vertriebs-Agent liest die saubere E-Mail
     };
   });
 
   /* Eigener Agent: fliegt durchscheinend ein, rastet bei DOCK ein */
-  const fly = seg(p, 6.04, DOCK), dk = seg(p, DOCK, DOCK + 0.05);
+  const fly = seg(p, 7.04, DOCK), dk = seg(p, DOCK, DOCK + 0.05);
   const dP = P(5.0, WY, ZA), e = smooth(fly);
   const qx = 1470, qy = dP[1] - 30, sx = 1500, sy = 40;
   const ox = (1 - e) * (1 - e) * sx + 2 * (1 - e) * e * qx + e * e * dP[0];
   const oy = (1 - e) * (1 - e) * sy + 2 * (1 - e) * e * qy + e * e * dP[1];
-  const oid = smooth(seg(p, 6.56, 6.72)) * cardKeep;
+  const oid = smooth(seg(p, 7.56, 7.72)) * cardKeep;
   v.own = {
     vis: fly > 0.001 ? 1 : 0, X: r1(ox), Y: r1(oy), ghost: r3(1 - dk), solid: r3(dk), shade: r3(0.2 * dk),
     flash: r3(seg(p, DOCK, DOCK + 0.01) * (1 - seg(p, DOCK + 0.04, DOCK + 0.12))),
     nameOp: r3(seg(fly, 0.5, 1) * (1 - chatOn)), nameY: r1(lerp(-48, -93, oid)), cardOp: r3(oid),
   };
 
-  /* Klammer links: erst das Gateway (vier Ebenen), ab Kapitel 06 AIceFlow Trace über alles */
-  const tb = smooth(seg(p, 5.05, 5.35));
+  /* Klammer links: erst das Gateway (vier Ebenen), ab Kapitel 07 AIceFlow Trace über alles */
+  const tb = smooth(seg(p, 6.05, 6.35));
   const bTop = lerp(345.5, 206, tb), bBot = lerp(629, 732, tb);
   v.nt = {
     ag: r3(seg(intro, 0.6, 1)), sy: r3(seg(intro, 0.6, 1)),
@@ -346,7 +371,7 @@ function scene(p, approved, release, k, intro) {
     bd: `M603 ${r1(bTop)}H599Q594 ${r1(bTop)} 594 ${r1(bTop + 5)}V${r1(bBot - 5)}Q594 ${r1(bBot)} 599 ${r1(bBot)}H603`,
     bc: mix(tok().bracket, tok().blue, tb), cy: r1((bTop + bBot) / 2),
     gOp: r3(1 - seg(tb, 0, 0.5)), tOp: r3(seg(tb, 0.5, 1)),
-    glow: r3(0.5 * seg(p, 5.1, 5.35) * (1 - seg(p, 5.95, 6.1))),
+    glow: r3(0.5 * seg(p, 6.1, 6.35) * (1 - seg(p, 6.95, 7.1))),
   };
 
   /* Rechnung: fällt bis Ebene 03, wartet, läuft nach der Freigabe ins ERP */
@@ -355,9 +380,28 @@ function scene(p, approved, release, k, intro) {
   const sc = rel ? 1 - seg(release, 0.82, 1) : 1;
   const released = rel && release > 0.12;
   v.pk = {
-    op: p > 4.06 && p < 6.0 && sc > 0.01 ? 1 : 0,
+    op: p > 4.06 && p < 5.02 && sc > 0.01 ? 1 : 0,
     tf: `translate(${r1(P(0, WY, 0)[0])} ${r1(py)}) scale(${r3(Math.max(0.001, sc) * k)})`,
     dot: released ? tok().blue : tok().signal, txt: released ? tok().blueStrong : tok().ink,
+  };
+
+  /* Prompt Injection: zwei E-Mails kommen nacheinander von außen im Posteingang an und steigen an der
+     Leitung des Vertriebs-Agents bis Ebene 04. Von außen sehen sie gleich aus. Die erste ist sauber: sie
+     bekommt den Haken und läuft ohne Halt weiter zum Agent. In der zweiten steckt eine versteckte
+     Anweisung: sie bekommt das Kreuz und bleibt an Ebene 04 stehen. */
+  const cx = P(AGENT_X[1], WY, 0)[0], cyAt = (z) => P(AGENT_X[1], WY, z)[1] - 13;
+  const cy0 = cyAt(0.5), cy4 = cyAt(plates[3].zt), cyAgent = P(AGENT_X[1], WY, ZB)[1] + 16;
+  const second = p >= 5.45;                                         // welche der beiden E-Mails zu sehen ist
+  const cIn = second ? seg(p, 5.46, 5.52) : seg(p, 5.06, 5.12);
+  const cUp = smooth(second ? seg(p, 5.52, 5.6) : seg(p, 5.12, CHECK_P[0]));
+  const cOn = second ? 0 : seg(p, CHECK_P[1] + 0.01, 5.43);         // nur die saubere läuft weiter
+  const cOk = second ? 0 : seg(p, 5.27, CHECK_P[1]), cNo = second ? seg(p, CHECK_P[2], CHECK_P[2] + 0.02) : 0;
+  const cmS = 1 - seg(cOn, 0.78, 1);
+  v.cm = {
+    op: cmS > 0.01 ? r3(seg(cIn, 0, 0.6) * (second ? ckOut : 1)) : 0,
+    tf: `translate(${r1(cx - (1 - easeOut(cIn)) * 84)} ${r1(cOn > 0 ? lerp(cy4, cyAgent, smooth(cOn)) : lerp(cy0, cy4, cUp))}) scale(${r3(Math.max(0.001, cmS) * k)})`,
+    wait: r3(1 - Math.max(cOk, cNo)), ok: r3(cOk), no: r3(cNo),
+    okTag: r3(0.6 + 0.4 * backOut(cOk)), noTag: r3(0.6 + 0.4 * backOut(cNo)),
   };
 
   /* Trace: nummerierte Stationen */
@@ -366,17 +410,17 @@ function scene(p, approved, release, k, intro) {
     const on = th > 0 ? seg(th, ST_U[i] - 0.03, ST_U[i] + 0.0001) : 0;
     const [bx, by, side] = ST_OFF[i], w = ST_W[i];
     v[`st${i}`] = {
-      tf: `translate(${r1(c[0])} ${r1(c[1])})`, op: r3(on * (1 - seg(p, 6.0, 6.25))),
+      tf: `translate(${r1(c[0])} ${r1(c[1])})`, op: r3(on * (1 - seg(p, 7.0, 7.25))),
       bx, by, ty: r1(by + 3.8), ry: by - 11, rw: w,
       rx: side > 0 ? bx - 11 : bx + 11 - w, lx: side > 0 ? bx + 14 : bx - 14, anc: side > 0 ? 'start' : 'end',
     };
   });
 
   /* Totale: Bühne tritt zurück, die Marke zeichnet sich Strich für Strich */
-  const zs = 1 - 0.18 * smooth(seg(p, 8.0, 8.32));
+  const zs = 1 - 0.18 * smooth(seg(p, 9.0, 9.32));
   v.fin = `translate(${r1(960 * (1 - zs))} ${r1(700 * (1 - zs))}) scale(${r3(zs)})`;
   MARK.forEach((m, i) => {
-    const st = 8.28 + i * 0.045, dr = seg(p, st, st + 0.12);
+    const st = 9.28 + i * 0.045, dr = seg(p, st, st + 0.12);
     v[`m${i}`] = {
       x1: r1(MX + m[0] * MS), y1: r1(MY - m[1] * MS), x2: r1(MX + m[2] * MS), y2: r1(MY - m[3] * MS),
       dof: r3(Math.pow(1 - dr, 2.2)), op: dr > 0.01 ? 1 : 0,
@@ -444,6 +488,11 @@ export class Stage {
     this.leader.setAttribute('class', 'st-leader');
     this.leader.innerHTML = '<path d="M944 470C998 470 1010 314 1062 314"/><circle cx="1062" cy="314" r="3.5"/>';
     svg.appendChild(this.leader);
+    // Bezugslinie von der verweigerten E-Mail zum Befund (nur Desktop)
+    this.leaderCheck = document.createElementNS(ns, 'g');
+    this.leaderCheck.setAttribute('class', 'st-leader st-leader--stop');
+    this.leaderCheck.innerHTML = '<path d="M900 563C966 563 990 470 1062 470"/><circle cx="1062" cy="470" r="3.5"/>';
+    svg.appendChild(this.leaderCheck);
   }
 
   /* SMIL-Animationen (Impulse, Pulsieren) anhalten, z. B. außerhalb des Viewports */
@@ -464,7 +513,7 @@ export class Stage {
   _fit(p) {
     let r = [0, 0, 1440, 900];
     if (this.compact) {
-      const w = smooth(seg(p, 6.3, 6.7)), c = smooth(seg(p, 7.0, 7.12)), f = smooth(seg(p, 8.0, 8.3));
+      const w = smooth(seg(p, 7.3, 7.7)), c = smooth(seg(p, 8.0, 8.12)), f = smooth(seg(p, 9.0, 9.3));
       r = VIEW_BASE.map((v, i) => lerp(lerp(lerp(v, VIEW_WIDE[i], w), VIEW_CHAT[i], c), VIEW_FINAL[i], f));
     }
     const rw = r[2] - r[0], rh = r[3] - r[1], v = this.view;
@@ -488,10 +537,11 @@ export class Stage {
     fire(DOCK, () => this.onEvent?.('dock'));
   }
 
-  update({ p, approved = false, release = 0, card = false, intro = 1 }) {
+  update({ p, approved = false, release = 0, card = false, check = false, intro = 1 }) {
     this._events(p);
     if (this.compact) this._fit(p);
     this.leader.classList.toggle('is-on', !!card && !this.compact);
+    this.leaderCheck.classList.toggle('is-on', !!check && !this.compact);
     const key = `${r3(p)}|${approved}|${r3(release)}|${this.k}|${r3(intro)}`;
     if (key === this.lastKey) return;
     this.lastKey = key;

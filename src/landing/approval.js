@@ -4,7 +4,7 @@ import gsap from 'gsap';
  * Kapitel 05, zwei Takte wie im Video:
  * 1. Freigabe vorab (Human-in-the-Loop): Die Rechnung hält an Ebene 03. Weiter geht es nach Klick
  *    auf „Freigeben" oder automatisch 2 s nachdem weitergescrollt wurde. „Ablehnen" wird
- *    protokolliert; für den Trace in Kapitel 06 zeigt die Demo danach den freigegebenen Weg.
+ *    protokolliert; für den Trace in Kapitel 07 zeigt die Demo danach den freigegebenen Weg.
  * 2. Aufsicht im Betrieb (Human-on-the-Loop): Nach der Buchung zeigt das Panel die Live-Aktivität,
  *    eine laufende Aktion lässt sich anhalten.
  * Beide Takte laufen nach Zeit. Damit man sie beim Scrollen nicht verpasst, wartet die Geschichte

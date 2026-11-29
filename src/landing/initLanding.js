@@ -10,13 +10,14 @@ import { Stage, TARGET } from './stage.js';
 import { createStory } from './story.js';
 import { createApproval } from './approval.js';
 import { createDrill } from './drill.js';
+import { createInspection } from './inspection.js';
 import { createTrace } from './trace.js';
 import { createFilm, FILM_T, fmtT } from './film.js';
 import { createBooking } from './booking.js';
 import { createConnectors } from './connectors.js';
 import { splitWords } from './textfx.js';
 
-const CHAPTER_NAMES = ['Die Kontrollschicht', 'Ohne Rahmen', 'Das Gateway entsteht', 'Identität und Berechtigungen', 'Freigabe und Aufsicht', 'AIceFlow Trace', 'Eigener Agent', 'ChatGPT, Claude und n8n', 'Ein Rahmen für alle'];
+const CHAPTER_NAMES = ['Die Kontrollschicht', 'Ohne Rahmen', 'Das Gateway entsteht', 'Identität und Berechtigungen', 'Freigabe und Aufsicht', 'Prompt Injection', 'AIceFlow Trace', 'Eigener Agent', 'ChatGPT, Claude und n8n', 'Ein Rahmen für alle'];
 
 /* Text mit Wortmarke setzen: „AI“ im CI-Blau, „ceFlow“ schwarz (wie span.aice im Markup) */
 function setBrandText(el, text) {
@@ -71,7 +72,7 @@ export function initLanding({ onBookingOpen } = {}) {
   off.push(() => approval.destroy());
 
   const drill = createDrill({ panel: $('#drill'), roleBtns: $$('#drill .role'), levels: $$('#drill .level') });
-
+  const inspection = createInspection({ panel: $('#inspection'), stepEls: $$('#check-list .station') });
 
   const story = createStory({ storyEl, chapterEls, plateEls, stationEls, traceNote: $('#trace-note'), reduced });
   off.push(() => story.destroy());
@@ -144,9 +145,10 @@ export function initLanding({ onBookingOpen } = {}) {
     const p = story.p;
     approval.tick(p);
     drill.tick(p);
+    inspection.tick(p);
     updateProgress(story.raw);
     if (!active) return;
-    stage.update({ p, approved: shared.approved, release: shared.release, card: approval.open, intro: intro() });
+    stage.update({ p, approved: shared.approved, release: shared.release, card: approval.open, check: inspection.open, intro: intro() });
   };
   gsap.ticker.add(loop);
   off.push(() => gsap.ticker.remove(loop));

@@ -28,6 +28,7 @@ export const MARKUP = `<defs>
 <linearGradient id="stg-av" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color: color-mix(in srgb, var(--ink-muted) 54%, var(--ink))"></stop><stop offset="1" style="stop-color: var(--ink)"></stop></linearGradient>
 <linearGradient id="stg-amf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color: color-mix(in srgb, var(--signal) 55%, var(--signal-tint))"></stop><stop offset="1" style="stop-color: var(--signal)"></stop></linearGradient>
 <linearGradient id="stg-amt" x1="0" y1="1" x2="1" y2="0"><stop offset="0" style="stop-color: var(--signal-tint)"></stop><stop offset="1" style="stop-color: color-mix(in srgb, var(--signal-tint) 60%, var(--signal))"></stop></linearGradient>
+<linearGradient id="stg-scan" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color: var(--blue); stop-opacity: 0"></stop><stop offset="1" style="stop-color: var(--blue); stop-opacity: 0.5"></stop></linearGradient>
 <radialGradient id="stg-tip" cx="0.35" cy="0.35" r="0.75"><stop offset="0" style="stop-color: var(--line)"></stop><stop offset="1" style="stop-color: var(--blue)"></stop></radialGradient>
 <radialGradient id="stg-tipOwn" cx="0.35" cy="0.35" r="0.75"><stop offset="0" style="stop-color: var(--surface)"></stop><stop offset="1" style="stop-color: var(--ink)"></stop></radialGradient>
 <radialGradient id="stg-halo" cx="0.5" cy="0.5" r="0.5"><stop offset="0" style="stop-color: var(--blue); stop-opacity: 0.22"></stop><stop offset="1" style="stop-color: var(--blue); stop-opacity: 0"></stop></radialGradient>
@@ -180,6 +181,7 @@ export const MARKUP = `<defs>
 <g style="opacity: {{pl3.op}}">
 <polygon points="{{pl3.shadow}}" style="fill: color-mix(in srgb, var(--ink-muted) 34%, var(--ink)); opacity: 0.12; filter: url(#stg-sh)"></polygon>
 <polygon points="{{pl3.sil}}" style="fill: var(--blue); opacity: {{pl3.act}}; filter: url(#stg-gl)"></polygon>
+<polygon points="{{pl3.sil}}" style="fill: var(--stop); opacity: {{pl3.denyGlow}}; filter: url(#stg-gl)"></polygon>
 <polygon points="{{pl3.side}}" style="fill: url(#stg-s3)"></polygon>
 <polygon points="{{pl3.top}}" style="fill: url(#stg-t3)"></polygon>
 <rect x="{{pl3.fx}}" y="{{pl3.fy}}" width="{{pl3.fw}}" height="21" style="fill: url(#stg-f3)"></rect>
@@ -187,10 +189,20 @@ export const MARKUP = `<defs>
 <path d="{{pl3.lo}}" style="fill: none; stroke: var(--ink); stroke-width: 1; opacity: 0.1"></path>
 <polygon points="{{pl3.sil}}" style="fill: none; stroke: color-mix(in srgb, var(--ink-muted) 34%, var(--ink)); stroke-width: 1; stroke-opacity: 0.1; stroke-linejoin: round"></polygon>
 <polygon points="{{pl3.sil}}" style="fill: none; stroke: var(--blue); stroke-width: 1.5; stroke-linejoin: round; opacity: {{pl3.flash}}"></polygon>
+<polygon points="{{pl3.sil}}" style="fill: none; stroke: var(--stop); stroke-width: 1.5; stroke-linejoin: round; opacity: {{pl3.deny}}"></polygon>
+<g style="opacity: {{scan.op}}">
+<polygon points="{{scan.top}}" style="fill: url(#stg-scan); opacity: 0.75"></polygon>
+<rect x="{{scan.fx}}" y="{{pl3.fy}}" width="{{scan.fw}}" height="21" style="fill: url(#stg-scan)"></rect>
+<path d="{{scan.edge}}" style="fill: none; stroke: var(--blue); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round"></path>
+</g>
 <g transform="translate({{pl3.tx}} {{pl3.ty}}) scale({{k}})" style="opacity: {{pl3.txtOp}}">
 <rect x="0" y="-10.5" width="22" height="14" rx="7" style="fill: var(--ink); opacity: 0.08"></rect>
 <text x="11" y="0" style="font-family: var(--font-sans); font-size: 9.5px; font-weight: 600; font-variant-numeric: tabular-nums; text-anchor: middle; fill: var(--ink)">04</text>
 <text x="30" y="0" style="font-family: var(--font-sans); font-size: 12.5px; font-weight: 600; fill: var(--ink)">Anbindung<tspan dx="8" style="font-family: var(--font-sans); font-size: 10px; font-weight: 500; fill: var(--ink-faint)">Connectors · MCP</tspan></text>
+<g style="opacity: {{pl3.guard}}">
+<rect x="194" y="-10.5" width="170" height="14" rx="3" style="fill: var(--surface); stroke: var(--blue); stroke-width: 1"></rect>
+<text x="201" y="-0.8" style="font-family: var(--font-mono); font-size: 7.5px; font-weight: 500; letter-spacing: 0.06em; fill: var(--blue-strong)">SCHUTZ VOR PROMPT INJECTION</text>
+</g>
 </g>
 </g>
 
@@ -207,6 +219,10 @@ export const MARKUP = `<defs>
 <path d="{{b1.tr}}" style="fill: none; stroke: var(--blue-strong); stroke-width: 2.75; stroke-linecap: round; opacity: {{trOp}}"></path>
 <path d="{{b1.tr}}" style="fill: none; stroke: var(--surface); stroke-width: 1.3; stroke-linecap: round; stroke-dasharray: 14 70; opacity: {{trOp}}"><animate attributeName="stroke-dashoffset" values="0;-84" dur="1.6s" repeatCount="indefinite"></animate></path>
 <path d="{{b1.tport}}" style="fill: var(--blue-strong); opacity: {{trOp}}"></path>
+<g style="opacity: {{deny.op}}">
+<ellipse cx="{{deny.cx}}" cy="{{deny.cy}}" rx="50" ry="15" style="fill: var(--stop); opacity: 0.45; filter: url(#stg-gl)"></ellipse>
+<ellipse cx="{{deny.cx}}" cy="{{deny.cy}}" rx="32" ry="10" style="fill: var(--stop-tint); fill-opacity: 0.6; stroke: var(--stop); stroke-width: 1.5"></ellipse>
+</g>
 
 <g style="opacity: {{pl2.op}}">
 <polygon points="{{pl2.shadow}}" style="fill: color-mix(in srgb, var(--ink-muted) 34%, var(--ink)); opacity: 0.12; filter: url(#stg-sh)"></polygon>
@@ -366,6 +382,7 @@ export const MARKUP = `<defs>
 
 <g transform="translate({{ag1.X}} {{ag1.Y}})" style="opacity: {{ag1.op}}">
 <ellipse cx="2" cy="32" rx="28" ry="6" style="fill: var(--ink); opacity: 0.2; filter: url(#stg-sh)"></ellipse>
+<circle cx="0" cy="-2" r="36" style="fill: none; stroke: var(--blue); stroke-width: 3; opacity: {{ag1.read}}; filter: url(#stg-gs)"></circle>
 <g transform="scale({{ag1.sc}})">
 <rect x="-14" y="-25" width="40" height="38" rx="8" style="fill: url(#stg-as)"></rect>
 <rect x="-16.4" y="-23.2" width="40" height="38" rx="8" style="fill: url(#stg-as)"></rect>
@@ -566,6 +583,30 @@ export const MARKUP = `<defs>
 <rect x="-12" y="-32" width="24" height="32" rx="3.5" style="fill: var(--surface); filter: url(#stg-ds)"></rect>
 <path d="M-12 -28.5Q-12 -32 -8.5 -32H8.5Q12 -32 12 -28.5V-25H-12Z" style="fill: {{pk.dot}}"></path>
 <path d="M-7 -19H7M-7 -14H7M-7 -9H3" style="fill: none; stroke: color-mix(in srgb, var(--line) 81%, var(--on-ink-muted)); stroke-width: 1.5; stroke-linecap: round"></path>
+</g>
+
+<g transform="{{cm.tf}}" style="opacity: {{cm.op}}">
+<rect x="18" y="-13" width="134" height="26" rx="13" style="fill: var(--surface); filter: url(#stg-ds)"></rect>
+<circle cx="33" cy="0" r="4" style="fill: var(--on-ink-muted); opacity: {{cm.wait}}"></circle>
+<g style="opacity: {{cm.ok}}">
+<circle cx="33" cy="0" r="6.5" style="fill: var(--blue)"></circle>
+<path d="M29.9 0.2L32.2 2.5L36.3 -2.1" style="fill: none; stroke: var(--surface); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round"></path>
+</g>
+<g style="opacity: {{cm.no}}">
+<circle cx="33" cy="0" r="6.5" style="fill: var(--stop)"></circle>
+<path d="M30.5 -2.5L35.5 2.5M35.5 -2.5L30.5 2.5" style="fill: none; stroke: var(--on-stop); stroke-width: 1.6; stroke-linecap: round"></path>
+</g>
+<text x="45" y="4" style="font-family: var(--font-sans); font-size: 11.5px; font-weight: 600; fill: var(--ink)">E-Mail von außen</text>
+<rect x="-14" y="-10.5" width="28" height="21" rx="4" style="fill: var(--surface); filter: url(#stg-ds)"></rect>
+<path d="M-8.5 -5.5H8.5V5.5H-8.5ZM-8.5 -5.5L0 1L8.5 -5.5" style="fill: none; stroke: var(--ink); stroke-width: 1.4; stroke-linejoin: round"></path>
+<g transform="translate(30 19) scale({{cm.okTag}})" style="opacity: {{cm.ok}}">
+<rect x="0" y="-8" width="94" height="15" rx="3" style="fill: var(--ink)"></rect>
+<text x="7" y="2.8" style="font-family: var(--font-mono); font-size: 8px; font-weight: 500; letter-spacing: 0.06em; fill: var(--surface)">DURCHGELASSEN</text>
+</g>
+<g transform="translate(30 19) scale({{cm.noTag}})" style="opacity: {{cm.no}}">
+<rect x="0" y="-8" width="112" height="15" rx="3" style="fill: var(--stop)"></rect>
+<text x="7" y="2.8" style="font-family: var(--font-mono); font-size: 8px; font-weight: 500; letter-spacing: 0.06em; fill: var(--on-stop)">PROMPT INJECTION</text>
+</g>
 </g>
 
 <g transform="{{st0.tf}}" style="opacity: {{st0.op}}">

@@ -16,7 +16,7 @@ const seg = (p, a, b) => clamp01((p - a) / (b - a));
  * Zeit zum Lesen und für die Panels, bevor der Text wieder geht.
  * Jede Zeile: [bis zu welchem p, Weg]. Gleiches p wie in der Zeile davor heißt Halt. Eine Einheit
  * Weg ist am Desktop etwa 1 vh; die Länge insgesamt legt --chapter-vh in landing.css fest
- * (Summe der Wege + 100, geteilt durch die neun Kapitel).
+ * (Summe der Wege + 100, geteilt durch die zehn Kapitel).
  */
 const PACE = [
   // 01 Einstieg
@@ -52,29 +52,39 @@ const PACE = [
   [TARGET[4], 60],     // Halt: Freigabe, Buchung und Aufsicht laufen nach Zeit, nicht nach Weg
   [4.9, 18],
   [5, 10],
-  // 06 AIceFlow Trace
-  [5.08, 10],
-  [5.7, 84],           // die Spur läuft über fünf Stationen
-  [TARGET[5], 56],     // der Drill-down öffnet seine drei Ebenen
+  // 06 Prompt Injection
+  [5.06, 8],
+  [5.2, 22],           // die erste E-Mail von außen kommt an und steigt bis Ebene 04
+  [5.29, 24],          // Ebene 04 prüft sie und lässt sie durch
+  [5.44, 26],          // sie erreicht den Agent
+  [5.6, 24],           // die zweite E-Mail kommt an und steigt bis Ebene 04
+  [5.7, 30],           // Ebene 04 prüft sie und verweigert
+  [TARGET[5], 8],      // der Befund öffnet sich
   [TARGET[5], 45],     // Halt
   [6, 16],
-  // 07 Eigener Agent
-  [6.04, 5],
-  [6.5, 48],           // der eigene Agent fliegt ein und dockt an
-  [TARGET[6], 40],     // das Gateway wird breiter, Ausweis, Leitung ins DMS
-  [TARGET[6], 35],     // Halt
-  [7, 15],
-  // 08 ChatGPT, Claude und n8n
-  [7.1, 10],
-  [7.74, 88],          // drei Fenster, drei Leitungen, drei Antworten
-  [TARGET[7], 5],
-  [TARGET[7], 40],     // Halt
-  [8, 16],
-  // 09 Ein Rahmen für alle
-  [8.63, 62],          // die Schicht schließt sich, die Marke zeichnet sich
+  // 07 AIceFlow Trace
+  [6.08, 10],
+  [6.7, 84],           // die Spur läuft über fünf Stationen
+  [TARGET[6], 56],     // der Drill-down öffnet seine drei Ebenen
+  [TARGET[6], 45],     // Halt
+  [7, 16],
+  // 08 Eigener Agent
+  [7.04, 5],
+  [7.5, 48],           // der eigene Agent fliegt ein und dockt an
+  [TARGET[7], 40],     // das Gateway wird breiter, Ausweis, Leitung ins DMS
+  [TARGET[7], 35],     // Halt
+  [8, 15],
+  // 09 ChatGPT, Claude und n8n
+  [8.1, 10],
+  [8.74, 88],          // drei Fenster, drei Leitungen, drei Antworten
   [TARGET[8], 5],
-  [TARGET[8], 25],     // Halt
-  [9, 12],
+  [TARGET[8], 40],     // Halt
+  [9, 16],
+  // 10 Ein Rahmen für alle
+  [9.63, 62],          // die Schicht schließt sich, die Marke zeichnet sich
+  [TARGET[9], 5],
+  [TARGET[9], 25],     // Halt
+  [10, 12],
 ];
 const PACE_P = [0], PACE_U = [0];
 for (const [p, way] of PACE) { PACE_P.push(p); PACE_U.push(PACE_U[PACE_U.length - 1] + way); }
@@ -108,7 +118,7 @@ function uEnd(p) {
 const FOLLOW = 105, FOLLOW_SLACK = 140, FOLLOW_GAIN = 1.3;
 
 /*
- * Verbindet Scroll (Lenis + ScrollTrigger) mit dem Fortschritt p ∈ [0, 9].
+ * Verbindet Scroll (Lenis + ScrollTrigger) mit dem Fortschritt p ∈ [0, 10].
  * p = Kapitelindex + Anteil innerhalb des Kapitels. Die Bühne, die Texte
  * und die Freigabe-Karte lesen ausschließlich diesen Wert.
  */
@@ -231,7 +241,7 @@ export function createStory({ storyEl, chapterEls, plateEls, stationEls, traceNo
       }
     }
 
-    // Listen in Kapitel 03 und 06 folgen der Bühne
+    // Listen in Kapitel 03 und 07 folgen der Bühne
     for (let k = 0; k < plateEls.length; k++) plateEls[k].classList.toggle('is-on', state.p >= SNAP[k] - 0.001);
     traceNote?.classList.toggle('is-on', state.p >= SNAP[3] + 0.05);
     for (let k = 0; k < stationEls.length; k++) stationEls[k].classList.toggle('is-on', state.p >= STATION_P[k] - 0.005);
