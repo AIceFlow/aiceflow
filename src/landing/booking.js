@@ -21,7 +21,7 @@ export function createBooking({ root, gate, loadBtn, tabLink, missing, onLoad })
     const frame = document.createElement('iframe');
     frame.className = 'booking__frame';
     frame.src = url.toString();
-    frame.title = 'Termin mit AIceFlow buchen (Google Kalender)';
+    frame.title = 'Demo mit AIceFlow buchen (Google Kalender)';
     gate.replaceWith(frame);
     root.classList.add('is-loaded');
     onLoad?.();

@@ -51,7 +51,13 @@ through `public/404.html` → `index.html` redirect. The footer links Impressum 
 Datenschutz page.
 
 **Booking**: Google Calendar appointment schedule, embedded only after a click (`src/landing/booking.js`).
-Opening it fires the gtag event `termin_kalender_geoeffnet` (`src/utils/analytics.ts`). The film is
+Since 2026-11-29 the page offers a demo instead of a conversation: every primary button says „Demo buchen“
+(against the design-system Button example „Gespräch buchen“), pilot step 01 and the section `#termin` are
+„Demo“. The founders show the Gateway live (agent reads an e-mail, creates the record in the ERP, a rule holds
+the action for approval, Trace logs it), then talk about the visitor's process; same calendar, one hour.
+Do not list the Prompt Injection defence as part of the demo until the Gateway has it.
+Opening the calendar fires the gtag event `termin_kalender_geoeffnet` (`src/utils/analytics.ts`, name kept so the
+numbers stay comparable). The film is
 served from the Supabase bucket `public-assets/marketing` (render of 2026-11-11, 99.3 s; `FILM_T` in `film.js` holds the scene starts).
 
 **Anbindung** (since 2026-11-21, between Einsatz and Betrieb): `src/landing/connectors.js` puts the logos
