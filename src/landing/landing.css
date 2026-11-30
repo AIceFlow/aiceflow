@@ -33,7 +33,7 @@
   --font-head: var(--font-sans);
   --gutter: 72px;
   --topbar-h: 80px;
-  --chapter-vh: 161;   /* Scrollweg der Geschichte, passend zu PACE in story.js */
+  --chapter-vh: 168;   /* Scrollweg der Geschichte, passend zu PACE in story.js */
   /* von main.js aus der Bühnengeometrie gesetzt */
   --col-w: 470px;
   --hero-w: 560px;
@@ -352,14 +352,15 @@ ol, ul { margin: 0; padding: 0; list-style: none; }
   box-shadow: 0 0 8px color-mix(in srgb, var(--blue) 55%, transparent);
 }
 
-/* Kapitel 05: zweiter Takt, Aufsicht im Betrieb */
+/* Zweiter Takt eines Kapitels: Berechtigungen (Kapitel 04), Aufsicht im Betrieb (Kapitel 05) */
 .beat {
   margin-top: 26px; padding-top: 18px;
   border-top: 1px solid var(--hairline);
   opacity: 0; transform: translateY(10px);
   transition: opacity 0.5s ease, transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-.stage.is-oversight .beat { opacity: 1; transform: none; }
+.stage.is-oversight .chapter--hitl .beat,
+.stage.is-rights .chapter--rights .beat { opacity: 1; transform: none; }
 .beat__label { font-family: var(--font-mono); margin: 0 0 6px; font-size: 0.6875rem; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--blue-ink); }
 .beat__title { margin: 0 0 8px; font-family: var(--font-head); font-size: clamp(1.3rem, 1.9vw, 1.6rem); font-weight: 600; line-height: 1.15; }
 .beat__text { margin: 0; font-size: 1rem; line-height: 1.5; color: var(--ink-2); max-width: 30em; }
@@ -687,9 +688,11 @@ ol, ul { margin: 0; padding: 0; list-style: none; }
 .film__close path { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; }
 .film__body { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 0; border-top: 1px solid var(--hairline); }
 .film__video { display: block; width: 100%; aspect-ratio: 16 / 9; background: var(--ink); }
-/* Die Zeile richtet sich nach dem Video, die Kapitelliste scrollt innerhalb dieser Höhe */
+/* Die Zeile richtet sich nach dem Video. Die Kapitelliste scrollt innerhalb dieser Höhe,
+   Überschrift und „Link zum Film kopieren“ bleiben stehen. */
 .film__side { position: relative; border-left: 1px solid var(--hairline); }
-.film__side-inner { position: absolute; inset: 0; display: flex; flex-direction: column; padding: 14px 16px 14px; overflow: auto; }
+.film__side-inner { position: absolute; inset: 0; display: flex; flex-direction: column; padding: 14px 16px 14px; overflow: hidden; }
+.film__chapters { position: relative; flex: 0 1 auto; min-height: 0; overflow: auto; }
 .film__side-title { margin: 0 0 6px; font-size: 0.75rem; font-weight: 600; color: var(--ink-3); }
 .film__chapters li + li { border-top: 1px solid var(--hairline); }
 .film__chapters button {
@@ -865,7 +868,7 @@ ol, ul { margin: 0; padding: 0; list-style: none; }
 
 /* ---------- Kompakt: Bühne oben, Text darunter ---------- */
 @media (max-width: 1023px) {
-  :root { --gutter: 20px; --topbar-h: 60px; --chapter-vh: 144; }
+  :root { --gutter: 20px; --topbar-h: 60px; --chapter-vh: 150; }
 
   .topbar { padding: 0 12px 0 16px; background: color-mix(in srgb, var(--paper) 94%, transparent); }
   .brand img { height: 24px; }
@@ -900,8 +903,12 @@ ol, ul { margin: 0; padding: 0; list-style: none; }
   .beat { display: none; }
   .beat__text { display: none; }
   .stage.is-oversight .chapter--hitl .h-chapter,
-  .stage.is-oversight .chapter--hitl .lead--hitl { display: none; }
-  .stage.is-oversight .chapter--hitl .beat { display: block; margin: 0; padding: 0; border: 0; }
+  .stage.is-oversight .chapter--hitl .lead--hitl,
+  .stage.is-rights .chapter--rights .h-chapter,
+  .stage.is-rights .chapter--rights .lead { display: none; }
+  .stage.is-oversight .chapter--hitl .beat,
+  .stage.is-rights .chapter--rights .beat { display: block; margin: 0; padding: 0; border: 0; }
+  .stage.is-rights .chapter--rights .beat__text { display: block; }
   .beat__title { font-size: clamp(1.5rem, 6.4vw, 2.1rem); }
 
   /* Panels als Leiste am unteren Rand */

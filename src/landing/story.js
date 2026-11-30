@@ -39,12 +39,15 @@ const PACE = [
   [TARGET[2], 40],     // Halt
   [3, 12],
   // 04 Identität und Berechtigungen
-  [3.08, 8],
-  [3.45, 42],          // drei Ausweise nacheinander
+  [3.06, 8],
+  [3.32, 34],          // drei Ausweise nacheinander
+  [3.46, 22],          // die erste Anfrage des Vertriebs-Agents fällt bis Ebene 02
+  [3.6, 22],           // Ebene 02 lässt sie durch, sie läuft bis ins Postfach
+  [3.73, 20],          // die zweite Anfrage fällt bis Ebene 02
+  [3.77, 12],          // Ebene 02 verweigert sie
   [TARGET[3], 6],
-  [TARGET[3], 28],     // Halt
-  [3.88, 10],          // hier bewegt sich nichts
-  [4, 12],
+  [TARGET[3], 36],     // Halt
+  [4, 14],
   // 05 Freigabe und Aufsicht
   [4.08, 8],
   [4.44, 40],          // die Rechnung fällt bis Ebene 03 und hält an

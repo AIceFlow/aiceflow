@@ -58,7 +58,11 @@ the action for approval, Trace logs it), then talk about the visitor's process; 
 Do not list the Prompt Injection defence as part of the demo until the Gateway has it.
 Opening the calendar fires the gtag event `termin_kalender_geoeffnet` (`src/utils/analytics.ts`, name kept so the
 numbers stay comparable). The film is
-served from the Supabase bucket `public-assets/marketing` (render of 2026-11-11, 99.3 s; `FILM_T` in `film.js` holds the scene starts).
+served from the Supabase bucket `public-assets/marketing` (render of 2026-11-30, 121.1 s, 13 scenes, uploaded with
+`supabase storage cp … --remote=<ref> --experimental`; the render of 2026-11-11 is still in the bucket). `FILM_T` in
+`film.js` holds the start of each page chapter in the film, `FILM_RIGHTS` the scene for the second beat of chapter 04;
+the list in the film dialog holds all 13 scene starts. A new render means: new file name in the bucket, new `src`,
+new times in `FILM_T` and in the list, new length („2:01“) in the teaser, the share text and the dialog.
 
 **Anbindung** (since 2026-11-21, between Einsatz and Betrieb): `src/landing/connectors.js` puts the logos
 of connectable systems on three spiral arms that flow into the Gateway tile (the „Strudel“). The list of
@@ -81,6 +85,20 @@ stage the sign and the spark fade in via `{{agN.sign}}` / `{{agN.led}}` (`stage-
 Angebot pictures and the Einsatz list use the symbols `agent-rechnung`, `agent-einkauf`, `agent-vertrieb`,
 `agent-own` at the top of `markup.html`. The film and its thumbnails still show the robots.
 
+**Berechtigungen** (chapter 04, second beat, since 2026-11-30): after the three identity cards the chapter
+shows what a role is worth. The Vertriebs-Agent makes two requests that fall on its wire to level 02
+(Berechtigungen). „E-Mail lesen“ belongs to its role: blue check, tag „DURCHGELASSEN“, it runs on into the
+Postfach; from then on the card line „darf: E-Mail · CRM“, the E-Mail module and the CRM chip are outlined in
+blue (the systems of the role). „Buchung im ERP“ does not belong to it: cross, tag „VERWEIGERT“, level 02 is
+edged in the stop color, the request stays there. Nobody approves anything and nothing runs on time. In the
+text column a beat like the one in chapter 05 fades in below the lead („Ebene 02 · Berechtigungen“, „Jeder
+Agent darf nur, was er soll.“); on the compact layout it replaces headline and lead. Timings: `RIGHT_P` in
+`stage.js` (first request, let through, refused) and the `rq` / `deny2` / `grant` values in `scene()`;
+`initLanding.js` sets `is-rights` on the stage element. Reason (user, 2026-11-30): a layperson cannot
+see from the page or the film what roles and rights mean (that Vertrieb only reaches the systems it needs),
+although it is a key point; before, the rights were only the small line on the cards. The film got a
+matching scene 5 „Berechtigungen“ on the same day; while the beat is on, „Im Film ab …“ jumps to that scene.
+
 **Prompt Injection** (chapter 06, since 2026-11-29, between Freigabe und Aufsicht and Trace): shows that the
 Gateway itself deals with instructions hidden in content from outside. It is not a fifth level; level 04
 (Anbindung) carries the chip „SCHUTZ VOR PROMPT INJECTION“ during the chapter. Two e-mails from outside arrive
@@ -98,15 +116,14 @@ chapter must show that clean input passes without a question and that the Gatewa
 (2) The page says „Prompt Injection“ by name, in eyebrow, headline, lead and on the stage, although the
 Glossar avoids „Prompt“: it is a known risk that non-technical readers know by this name.
 When this chapter was built the Gateway did not have this function yet (in progress, per the user). The
-chapter exists only here: not in `../governance-layer`, not on the canvas and not in the film (`FILM_T[5]` is
-`null`, so the progress bar shows no film jump there).
+chapter exists only here and in the film (scene 8, `FILM_T[5]`): not in `../governance-layer` and not on the canvas.
 
 **Scroll pace of the story** (since 2026-11-21): `story.js` maps the scroll position to the story position
 `p` through the table `PACE` (how much scroll way each stretch of `p` gets), not linearly. Dense stretches
 (the four layers, the drill-down levels, the three windows) get more way, idle ones less, and at each
 chapter's settled state (`TARGET` in `stage.js`) the story holds for a while. The stage timings are
 unchanged: to change the pace, edit `PACE`, not the `seg(p, …)` values in `stage.js`. The total length is
-`--chapter-vh` in `landing.css` (161 desktop, 144 compact) and should stay near (sum of `PACE` + 100) / 10.
+`--chapter-vh` in `landing.css` (168 desktop, 150 compact) and should stay near (sum of `PACE` + 100) / 10.
 The story follows the scroll at no more than `FOLLOW` way units per second, so a fast swipe plays out
 instead of skipping; while the stage is off screen it follows at once. Jumps (`scrollToP`) land in the
 middle of a hold. Chapter 05 (approval, booking, oversight) runs on time, not on scroll, so on the first

@@ -59,6 +59,12 @@ export const MARKUP = `<defs>
 </g>
 <polygon points="{{sy0.sock}}" style="fill: var(--blue); opacity: {{sy0.conn}}; filter: url(#stg-gs)"></polygon>
 <polygon points="{{sy0.sock}}" style="fill: var(--ink); stroke: color-mix(in srgb, var(--blue) 79%, var(--surface)); stroke-width: 1; stroke-opacity: {{sy0.conn}}"></polygon>
+<g style="fill: none; stroke: var(--blue); stroke-linejoin: round; opacity: {{sy0.grant}}">
+<polygon points="{{sy0.top}}" style="stroke-width: 5; opacity: 0.55; filter: url(#stg-gs)"></polygon>
+<polygon points="{{sy0.top}}" style="stroke-width: 1.5"></polygon>
+<polygon points="{{sy0.side}}" style="stroke-width: 1.5"></polygon>
+<rect x="{{sy0.fx}}" y="{{sy0.fy}}" width="119" height="52.5" style="stroke-width: 1.5"></rect>
+</g>
 </g>
 
 <g style="opacity: {{sy1.op}}">
@@ -116,6 +122,10 @@ export const MARKUP = `<defs>
 <rect x="0" y="0" width="56" height="22" rx="11" style="fill: url(#stg-sf)"></rect>
 <circle cx="12" cy="11" r="3" style="fill: {{xs.led}}"></circle>
 <text x="21" y="14.7" style="font-family: var(--font-sans); font-size: 10.5px; font-weight: 600; fill: var(--surface)">CRM</text>
+<g style="fill: none; stroke: var(--blue); opacity: {{xs.grant}}">
+<rect x="-2.5" y="-2.5" width="61" height="27" rx="13.5" style="stroke-width: 4; opacity: 0.55; filter: url(#stg-gs)"></rect>
+<rect x="-2.5" y="-2.5" width="61" height="27" rx="13.5" style="stroke-width: 1.5"></rect>
+</g>
 </g>
 <g transform="translate(723 748)">
 <rect x="0" y="0" width="94" height="22" rx="11" style="fill: url(#stg-sf)"></rect>
@@ -268,6 +278,7 @@ export const MARKUP = `<defs>
 <g style="opacity: {{pl1.op}}">
 <polygon points="{{pl1.shadow}}" style="fill: color-mix(in srgb, var(--ink-muted) 34%, var(--ink)); opacity: 0.12; filter: url(#stg-sh)"></polygon>
 <polygon points="{{pl1.sil}}" style="fill: var(--blue); opacity: {{pl1.act}}; filter: url(#stg-gl)"></polygon>
+<polygon points="{{pl1.sil}}" style="fill: var(--stop); opacity: {{pl1.denyGlow}}; filter: url(#stg-gl)"></polygon>
 <polygon points="{{pl1.side}}" style="fill: url(#stg-s1)"></polygon>
 <polygon points="{{pl1.top}}" style="fill: url(#stg-t1)"></polygon>
 <rect x="{{pl1.fx}}" y="{{pl1.fy}}" width="{{pl1.fw}}" height="21" style="fill: url(#stg-f1)"></rect>
@@ -275,6 +286,7 @@ export const MARKUP = `<defs>
 <path d="{{pl1.lo}}" style="fill: none; stroke: var(--ink); stroke-width: 1; opacity: 0.1"></path>
 <polygon points="{{pl1.sil}}" style="fill: none; stroke: color-mix(in srgb, var(--ink-muted) 34%, var(--ink)); stroke-width: 1; stroke-opacity: 0.1; stroke-linejoin: round"></polygon>
 <polygon points="{{pl1.sil}}" style="fill: none; stroke: var(--blue); stroke-width: 1.5; stroke-linejoin: round; opacity: {{pl1.flash}}"></polygon>
+<polygon points="{{pl1.sil}}" style="fill: none; stroke: var(--stop); stroke-width: 1.5; stroke-linejoin: round; opacity: {{pl1.deny}}"></polygon>
 <g transform="translate({{pl1.tx}} {{pl1.ty}}) scale({{k}})" style="opacity: {{pl1.txtOp}}">
 <rect x="0" y="-10.5" width="22" height="14" rx="7" style="fill: var(--ink); opacity: 0.08"></rect>
 <text x="11" y="0" style="font-family: var(--font-sans); font-size: 9.5px; font-weight: 600; font-variant-numeric: tabular-nums; text-anchor: middle; fill: var(--ink)">02</text>
@@ -295,6 +307,10 @@ export const MARKUP = `<defs>
 <path d="{{b3.tr}}" style="fill: none; stroke: var(--blue-strong); stroke-width: 2.75; stroke-linecap: round; opacity: {{trOp}}"></path>
 <path d="{{b3.tr}}" style="fill: none; stroke: var(--surface); stroke-width: 1.3; stroke-linecap: round; stroke-dasharray: 14 70; opacity: {{trOp}}"><animate attributeName="stroke-dashoffset" values="0;-84" dur="1.6s" repeatCount="indefinite"></animate></path>
 <path d="{{b3.tport}}" style="fill: var(--blue-strong); opacity: {{trOp}}"></path>
+<g style="opacity: {{deny2.op}}">
+<ellipse cx="{{deny2.cx}}" cy="{{deny2.cy}}" rx="50" ry="15" style="fill: var(--stop); opacity: 0.45; filter: url(#stg-gl)"></ellipse>
+<ellipse cx="{{deny2.cx}}" cy="{{deny2.cy}}" rx="32" ry="10" style="fill: var(--stop-tint); fill-opacity: 0.6; stroke: var(--stop); stroke-width: 1.5"></ellipse>
+</g>
 
 <g style="opacity: {{pl0.op}}">
 <polygon points="{{pl0.shadow}}" style="fill: color-mix(in srgb, var(--ink-muted) 34%, var(--ink)); opacity: 0.12; filter: url(#stg-sh)"></polygon>
@@ -407,7 +423,8 @@ export const MARKUP = `<defs>
 <path d="M-6 -46.5L0 -40.5L6 -46.5Z" style="fill: var(--surface)"></path>
 <path d="M-66 -86.5H66" style="fill: none; stroke: var(--ink); stroke-width: 1; opacity: 0.07"></path>
 <text x="0" y="-73" style="font-family: var(--font-sans); font-size: 9.5px; font-weight: 500; text-anchor: middle; fill: var(--ink-faint)">im Auftrag von: <tspan style="font-family: var(--font-sans); font-size: 11.5px; font-weight: 600; fill: var(--blue-strong)">Vertrieb</tspan></text>
-<text x="0" y="-58" style="font-family: var(--font-sans); font-size: 9.5px; font-weight: 500; text-anchor: middle; fill: var(--ink-faint)">darf: <tspan style="font-weight: 600; fill: var(--ink)">CRM · Angebote</tspan></text>
+<rect x="-47" y="-68" width="94" height="14.5" rx="4" style="fill: var(--blue-tint); stroke: var(--blue); stroke-width: 1; opacity: {{ag1.grant}}"></rect>
+<text x="0" y="-58" style="font-family: var(--font-sans); font-size: 9.5px; font-weight: 500; text-anchor: middle; fill: var(--ink-faint)">darf: <tspan style="font-weight: 600; fill: var(--ink)">E-Mail · CRM</tspan></text>
 </g>
 <text x="0" y="{{ag1.nameY}}" style="font-family: var(--font-sans); font-size: 13px; font-weight: 600; text-anchor: middle; fill: var(--ink); opacity: {{ag1.nameOp}}">Vertriebs-Agent</text>
 </g>
@@ -606,6 +623,32 @@ export const MARKUP = `<defs>
 <g transform="translate(30 19) scale({{cm.noTag}})" style="opacity: {{cm.no}}">
 <rect x="0" y="-8" width="112" height="15" rx="3" style="fill: var(--stop)"></rect>
 <text x="7" y="2.8" style="font-family: var(--font-mono); font-size: 8px; font-weight: 500; letter-spacing: 0.06em; fill: var(--on-stop)">PROMPT INJECTION</text>
+</g>
+</g>
+
+<g transform="{{rq.tf}}" style="opacity: {{rq.op}}">
+<rect x="18" y="-13" width="{{rq.w}}" height="26" rx="13" style="fill: var(--surface); filter: url(#stg-ds)"></rect>
+<circle cx="33" cy="0" r="4" style="fill: var(--on-ink-muted); opacity: {{rq.wait}}"></circle>
+<g style="opacity: {{rq.ok}}">
+<circle cx="33" cy="0" r="6.5" style="fill: var(--blue)"></circle>
+<path d="M29.9 0.2L32.2 2.5L36.3 -2.1" style="fill: none; stroke: var(--surface); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round"></path>
+</g>
+<g style="opacity: {{rq.no}}">
+<circle cx="33" cy="0" r="6.5" style="fill: var(--stop)"></circle>
+<path d="M30.5 -2.5L35.5 2.5M35.5 -2.5L30.5 2.5" style="fill: none; stroke: var(--on-stop); stroke-width: 1.6; stroke-linecap: round"></path>
+</g>
+<text x="45" y="4" style="font-family: var(--font-sans); font-size: 11.5px; font-weight: 600; fill: var(--ink); opacity: {{rq.a}}">E-Mail lesen</text>
+<text x="45" y="4" style="font-family: var(--font-sans); font-size: 11.5px; font-weight: 600; fill: var(--ink); opacity: {{rq.b}}">Buchung im ERP</text>
+<rect x="-14" y="-10.5" width="28" height="21" rx="4" style="fill: var(--surface); filter: url(#stg-ds)"></rect>
+<path d="M-8.5 -5.5H8.5V5.5H-8.5ZM-8.5 -5.5L0 1L8.5 -5.5" style="fill: none; stroke: var(--ink); stroke-width: 1.4; stroke-linejoin: round; opacity: {{rq.a}}"></path>
+<path d="M-8.5 -6.5H8.5V6.5H-8.5ZM-8.5 -2H8.5M-8.5 2.5H8.5M-3 -6.5V6.5" style="fill: none; stroke: var(--ink); stroke-width: 1.4; stroke-linejoin: round; opacity: {{rq.b}}"></path>
+<g transform="translate(30 19) scale({{rq.okTag}})" style="opacity: {{rq.ok}}">
+<rect x="0" y="-8" width="94" height="15" rx="3" style="fill: var(--ink)"></rect>
+<text x="7" y="2.8" style="font-family: var(--font-mono); font-size: 8px; font-weight: 500; letter-spacing: 0.06em; fill: var(--surface)">DURCHGELASSEN</text>
+</g>
+<g transform="translate(30 19) scale({{rq.noTag}})" style="opacity: {{rq.no}}">
+<rect x="0" y="-8" width="76" height="15" rx="3" style="fill: var(--stop)"></rect>
+<text x="7" y="2.8" style="font-family: var(--font-mono); font-size: 8px; font-weight: 500; letter-spacing: 0.06em; fill: var(--on-stop)">VERWEIGERT</text>
 </g>
 </g>
 
