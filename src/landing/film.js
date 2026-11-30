@@ -4,9 +4,11 @@
  * („Im Film ab …“) und beim Pilot zum Weitergeben. Der Dialog springt ins passende Kapitel.
  * Deep Link: …/#film öffnet den Film beim Laden.
  */
-// Beginn der zehn Seitenkapitel im Film (Szenen-Starts aus compositions/, 99,3 s).
-// null = Kapitel ohne Entsprechung im Film (Kapitel 06, Prompt Injection).
-export const FILM_T = [0, 6.5, 15.1, 23.1, 34.5, null, 52.5, 71.5, 79.1, 90.3];
+// Beginn der zehn Seitenkapitel im Film (Szenen-Starts aus compositions/, 121,1 s).
+// null = Kapitel ohne Entsprechung im Film (derzeit keins).
+export const FILM_T = [0, 6.5, 15.1, 23.1, 44.1, 62.1, 74.3, 93.3, 100.9, 112.1];
+// Kapitel 04 hat zwei Szenen im Film: Identität (Szene 4, FILM_T[3]) und Berechtigungen (Szene 5)
+export const FILM_RIGHTS = 34.5;
 export const fmtT = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 
 export function createFilm({ dialog, video, chapters, onOpen, onCopy, onPause, onResume }) {
@@ -56,6 +58,12 @@ export function createFilm({ dialog, video, chapters, onOpen, onCopy, onPause, o
     if (i === current) return;
     current = i;
     chapterBtns.forEach((b, k) => b.toggleAttribute('aria-current', k === i));
+    // Die Liste scrollt in ihrer Spalte, wenn sie länger ist als das Video hoch: das laufende Kapitel bleibt sichtbar
+    if (chapters.scrollHeight > chapters.clientHeight + 1) {
+      const li = chapterBtns[i].parentElement, top = li.offsetTop, bottom = top + li.offsetHeight;
+      if (top < chapters.scrollTop) chapters.scrollTop = top;
+      else if (bottom > chapters.scrollTop + chapters.clientHeight) chapters.scrollTop = bottom - chapters.clientHeight;
+    }
   });
 
   // Alles mit data-film öffnet den Film; der Wert ist die Startzeit

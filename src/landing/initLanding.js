@@ -6,13 +6,13 @@
  */
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { Stage, TARGET } from './stage.js';
+import { Stage, TARGET, RIGHT_P } from './stage.js';
 import { createStory } from './story.js';
 import { createApproval } from './approval.js';
 import { createDrill } from './drill.js';
 import { createInspection } from './inspection.js';
 import { createTrace } from './trace.js';
-import { createFilm, FILM_T, fmtT } from './film.js';
+import { createFilm, FILM_T, FILM_RIGHTS, fmtT } from './film.js';
 import { createBooking } from './booking.js';
 import { createConnectors } from './connectors.js';
 import { splitWords } from './textfx.js';
@@ -103,24 +103,28 @@ export function initLanding({ onBookingOpen } = {}) {
   layout();
 
   /* ---------- Kapitel-Fortschritt ---------- */
-  let progressCh = -1;
-  function updateProgress(raw) {
+  let progressCh = -1, progressT;
+  function updateProgress(raw, rights = false) {
     progressFills.forEach((f, i) => {
       const v = Math.max(0, Math.min(1, raw - i)).toFixed(3);
       if (f._v !== v) { f._v = v; f.style.transform = `scaleX(${v})`; }
     });
     const ch = Math.min(CHAPTER_NAMES.length - 1, Math.floor(raw + 1e-4));
+    // Dieselbe Stelle im Film. Im zweiten Takt von Kapitel 04 ist das die Szene „Berechtigungen“;
+    // Kapitel ohne Entsprechung im Film zeigen keinen Sprung
+    const t = ch === 3 && rights ? FILM_RIGHTS : FILM_T[ch];
+    if (t !== progressT) {
+      progressT = t;
+      progressFilm.hidden = t == null;
+      if (t != null) {
+        progressFilm.dataset.film = String(t);
+        progressFilm.textContent = `Im Film ab ${fmtT(t)}`;
+      }
+    }
     if (ch === progressCh) return;
     progressCh = ch;
     progressNum.textContent = `${String(ch + 1).padStart(2, '0')} / ${String(CHAPTER_NAMES.length).padStart(2, '0')}`;
     setBrandText(progressName, CHAPTER_NAMES[ch]);
-    // Dieselbe Stelle im Film
-    // Kapitel ohne Entsprechung im Film zeigen keinen Sprung
-    progressFilm.hidden = FILM_T[ch] == null;
-    if (FILM_T[ch] != null) {
-      progressFilm.dataset.film = String(FILM_T[ch]);
-      progressFilm.textContent = `Im Film ab ${fmtT(FILM_T[ch])}`;
-    }
     progressBtns.forEach((b, i) => {
       if (i === ch) b.setAttribute('aria-current', 'step');
       else b.removeAttribute('aria-current');
@@ -146,7 +150,10 @@ export function initLanding({ onBookingOpen } = {}) {
     approval.tick(p);
     drill.tick(p);
     inspection.tick(p);
-    updateProgress(story.raw);
+    // Kapitel 04, zweiter Takt: Berechtigungen, solange die Anfragen des Vertriebs-Agents auf der Bühne sind
+    const rights = p >= RIGHT_P[0] && p < 3.97;
+    stageEl.classList.toggle('is-rights', rights);
+    updateProgress(story.raw, rights);
     if (!active) return;
     stage.update({ p, approved: shared.approved, release: shared.release, card: approval.open, check: inspection.open, intro: intro() });
   };

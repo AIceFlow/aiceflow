@@ -9,12 +9,15 @@ import { MARKUP } from './stage-markup.js';
 
 export const GATE = 2.28;                        // Gateway rastet als eine Schicht ein
 export const SNAP = [2.6, 2.67, 2.74, 2.81];     // Ebene k ist aufgeklappt und beschriftet
+// Berechtigungen (Kapitel 04): der Vertriebs-Agent stellt die erste Anfrage, Ebene 02 lässt sie durch,
+// Ebene 02 verweigert die zweite
+export const RIGHT_P = [3.34, 3.46, 3.74];
 // Prompt Injection (Kapitel 06): Ebene 04 prüft die erste E-Mail, lässt sie durch, verweigert die zweite
 export const CHECK_P = [5.2, 5.29, 5.67];
 export const DOCK = 7.5;                         // eigener Agent dockt an
 // Eingeschwungener Zustand je Kapitel: Ziel für Sprungmarken und Reduced Motion
 export const CHAT = 8.3;                         // Fenster (ChatGPT, Claude, n8n) docken an
-export const TARGET = [0.15, 1.82, 2.9, 3.6, 4.62, 5.8, 6.86, 7.84, 8.8, 9.7];
+export const TARGET = [0.15, 1.82, 2.9, 3.82, 4.62, 5.8, 6.86, 7.84, 8.8, 9.7];
 
 const CX = 880, CY = 720, S = 70;
 const KX = 0.5 * Math.cos((35 * Math.PI) / 180);
@@ -29,6 +32,7 @@ const ORDER = [1, 0, 2];                          // Reihenfolge der Agents von 
 const SYS_X = [-2.6, 0, 2.6];                     // E-Mail, ERP, DMS
 const TRACE = [[-1.95, 0.9, 0.5], [-1.95, 0.9, 6.1], [0, 0.9, 6.1], [0, WY, ZB], [0, WY, 0.5]];
 const TRACE_P = [6.08, 6.7];
+const RQ_W = [103, 125];                          // Breite der Anfrage-Schilder: „E-Mail lesen“, „Buchung im ERP“
 // eigener Agent: durch das Gateway, dicht unter Ebene 04 hinüber in die Buchse des DMS
 const OWN = [[5.0, WY, ZB], [5.0, WY, 0.75], [2.6, WY, 0.75], [2.6, WY, 0.5]];
 // Fenster über der Agent-Reihe (Kapitel 09): ChatGPT und Claude zwischen den Agents, n8n rechts daneben.
@@ -185,6 +189,18 @@ function scene(p, approved, release, k, intro) {
   const rel = approved && p >= 4.4;
   const hold = (rel ? 1 - seg(release, 0, 0.2) : fall >= 1 ? 1 : 0) * (1 - seg(p, 5.0, 5.03));
 
+  /* Berechtigungen (Kapitel 04): zwei Anfragen des Vertriebs-Agents fallen nacheinander bis Ebene 02.
+     „E-Mail lesen“ gehört zu seiner Rolle und läuft durch bis ins Postfach. „Buchung im ERP“ gehört
+     nicht dazu: Ebene 02 verweigert sie. Niemand muss eingreifen, nichts läuft nach Zeit. */
+  const rqOut = 1 - seg(p, 3.92, 3.97);
+  const rqOk = seg(p, RIGHT_P[1], RIGHT_P[1] + 0.02);                           // durchgelassen
+  const rqNo = seg(p, RIGHT_P[2], RIGHT_P[2] + 0.02) * rqOut;                   // verweigert
+  const rqGrant = seg(p, RIGHT_P[1] + 0.01, RIGHT_P[1] + 0.04) * rqOut;         // die Systeme seiner Rolle
+  const rqHit = Math.max(                                                       // Ebene 02 prüft die Anfrage
+    seg(p, RIGHT_P[1] - 0.02, RIGHT_P[1]) * (1 - seg(p, RIGHT_P[1] + 0.02, RIGHT_P[1] + 0.08)),
+    seg(p, RIGHT_P[2] - 0.02, RIGHT_P[2] - 0.005) * (1 - seg(p, RIGHT_P[2], RIGHT_P[2] + 0.02)),
+  );
+
   /* Prompt Injection (Kapitel 06): Ebene 04 prüft jede E-Mail von außen. Die erste ist sauber und läuft
      durch, die zweite trägt eine versteckte Anweisung und kommt nicht weiter. */
   const ckOut = 1 - seg(p, 5.93, 5.99);
@@ -213,15 +229,16 @@ function scene(p, approved, release, k, intro) {
     const sil = silhouette(X0, X1, 0, D, pl.zb, pl.zt);
     const fl = P(X0, 0, pl.zt), fr = P(X1, 0, pl.zt), br = P(X1, D, pl.zt), brb = P(X1, D, pl.zb);
     const flash = seg(p, SNAP[i], SNAP[i] + 0.01) * (1 - seg(p, SNAP[i] + 0.04, SNAP[i] + 0.12));
-    const act = i <= 1 ? actId : i === 3 ? ckScan : 0;
+    const act = i === 0 ? actId : i === 1 ? actId * (1 - 0.8 * rqNo) : i === 3 ? ckScan : 0;
     v[`pl${i}`] = {
       op: r3(gwOp), top: b.top, side: b.side, sil: pts(sil), shadow: pts(shiftY(sil, 18)),
       fx: r1(fl[0]), fy: r1(fl[1]), fw: r1(fr[0] - fl[0]),
       hl: `M${r1(fl[0])} ${r1(fl[1] + 0.5)}H${r1(fr[0])}L${r1(br[0])} ${r1(br[1] + 0.5)}`,
       lo: `M${r1(fl[0])} ${r1(fl[1] + 20.5)}H${r1(fr[0])}L${r1(brb[0])} ${r1(brb[1] - 0.5)}`,
       act: r3(act * 0.55), hold: i === 2 ? r3(hold) : 0,
-      flash: r3(Math.max(flash, 0.45 * trF, i === 3 ? 0.8 * ckScan : 0)),
-      deny: i === 3 ? r3(ckNo) : 0, denyGlow: i === 3 ? r3(0.4 * ckNo) : 0, guard: i === 3 ? r3(ckOn) : 0,
+      flash: r3(Math.max(flash, 0.45 * trF, i === 3 ? 0.8 * ckScan : 0, i === 1 ? rqHit : 0)),
+      deny: r3(i === 3 ? ckNo : i === 1 ? rqNo : 0), denyGlow: r3(0.4 * (i === 3 ? ckNo : i === 1 ? rqNo : 0)),
+      guard: i === 3 ? r3(ckOn) : 0,
       tx: r1(fl[0] + 12), ty: r1(fl[1] + 14.5),
       txtOp: r3(seg(p, SNAP[i] - 0.04, SNAP[i]) * seg(ex, 0.6, 0.95)),
     };
@@ -257,13 +274,15 @@ function scene(p, approved, release, k, intro) {
     const dz = -(1 - easeOut(kk)) * 0.5, zt = 0.5 + dz;
     const b = box(x - 0.85, x + 0.85, 0.7, 2.5, SYS_Z0 + dz, zt);
     const tl = P(x - 0.85, 0.7, zt);
-    const lit = i === 1 && rel ? seg(release, 0.9, 1) : 0;
+    // ERP: die freigegebene Rechnung ist gebucht. Postfach: die erlaubte Anfrage des Vertriebs-Agents kommt an.
+    const lit = i === 1 && rel ? seg(release, 0.9, 1) : i === 0 ? seg(p, 3.565, 3.585) * (1 - seg(p, 3.6, 3.68)) : 0;
     const end = 2.34 + ORDER[AGENT_X.indexOf(x)] * 0.02;
     const conn = Math.max(seg(p, end, end + 0.02), hConn);
     v[`sy${i}`] = {
       op: r3(kk), top: b.top, side: b.side, fx: r1(tl[0]), fy: r1(tl[1]), gx: r1(tl[0] + 72), gy: r1(tl[1] + 58),
       sock: pts([P(x - 0.2, WY - 0.28, zt), P(x + 0.2, WY - 0.28, zt), P(x + 0.2, WY + 0.28, zt), P(x - 0.2, WY + 0.28, zt)]),
       conn: r3(conn), lit: r3(lit * 0.85), led: mix(tok().ledOff, tok().ledOn, conn),
+      grant: i === 0 ? r3(rqGrant) : 0,
     };
   });
 
@@ -272,7 +291,7 @@ function scene(p, approved, release, k, intro) {
   const sbx = box(SLOT_X - 0.85, SLOT_X + 0.85, 0.7, 2.5, SYS_Z0 + sdz, szt), stl = P(SLOT_X - 0.85, 0.7, szt);
   v.slot = { op: r3(sk), top: sbx.top, side: sbx.side, fx: r1(stl[0]), fy: r1(stl[1]) };
   /* Weitere Systeme: angebunden, sobald Ebene 04 (Anbindung) einrastet */
-  v.xs = { op: r3(sk), led: mix(tok().ledOff, tok().ledOn, Math.max(seg(p, SNAP[3], SNAP[3] + 0.02), hConn)) };
+  v.xs = { op: r3(sk), led: mix(tok().ledOff, tok().ledOn, Math.max(seg(p, SNAP[3], SNAP[3] + 0.02), hConn)), grant: r3(rqGrant) };
 
   /* Ohne Rahmen: jeder Agent direkt auf jedes System */
   let n = 0;
@@ -335,17 +354,25 @@ function scene(p, approved, release, k, intro) {
   v.held = { op: r3(hold), cx: r1(hp[0]), cy: r1(hp[1]) };
   const np = P(AGENT_X[1], WY, plates[3].zt);
   v.deny = { op: r3(ckNo), cx: r1(np[0]), cy: r1(np[1]) };
+  const nq = P(AGENT_X[1], WY, plates[1].zt);
+  v.deny2 = { op: r3(rqNo), cx: r1(nq[0]), cy: r1(nq[1]) };
 
   /* Agents: erscheinen beim Laden nacheinander mit leichtem Nachschwingen, dann leuchten Zeichen und Lämpchen */
   AGENT_X.forEach((x, i) => {
     const am = seg(intro, 0.1 + ORDER[i] * 0.1, 0.6 + ORDER[i] * 0.1), c = P(x, WY, ZA);
-    const id = smooth(seg(p, 3.08 + ORDER[i] * 0.1, 3.25 + ORDER[i] * 0.1)) * cardKeep;
+    const id = smooth(seg(p, 3.06 + ORDER[i] * 0.07, 3.18 + ORDER[i] * 0.07)) * cardKeep;
     v[`ag${i}`] = {
       X: r1(c[0]), Y: r1(c[1]), hs: 1, halo: 0,
       op: r3(seg(am, 0, 0.25)), sc: r3(0.55 + 0.45 * backOut(seg(am, 0, 0.7))),
       sign: r3(seg(am, 0.55, 0.8)), led: r3(seg(am, 0.7, 1)),
       nameOp: r3(seg(am, 0.75, 1) * (1 - chatOn)), nameY: r1(lerp(-48, -93, id)), cardOp: r3(id),
-      read: i === 1 ? r3(seg(p, 5.4, 5.43) * (1 - seg(p, 5.43, 5.5))) : 0,   // der Vertriebs-Agent liest die saubere E-Mail
+      grant: i === 1 ? r3(rqGrant) : 0,                             // sein Ausweis nennt die Systeme seiner Rolle
+      // der Vertriebs-Agent stellt seine beiden Anfragen (Kapitel 04) und liest die saubere E-Mail (Kapitel 06)
+      read: i === 1 ? r3(Math.max(
+        seg(p, RIGHT_P[0], RIGHT_P[0] + 0.02) * (1 - seg(p, RIGHT_P[0] + 0.02, RIGHT_P[0] + 0.08)),
+        seg(p, 3.62, 3.64) * (1 - seg(p, 3.64, 3.7)),
+        seg(p, 5.4, 5.43) * (1 - seg(p, 5.43, 5.5)),
+      )) : 0,
     };
   });
 
@@ -402,6 +429,22 @@ function scene(p, approved, release, k, intro) {
     tf: `translate(${r1(cx - (1 - easeOut(cIn)) * 84)} ${r1(cOn > 0 ? lerp(cy4, cyAgent, smooth(cOn)) : lerp(cy0, cy4, cUp))}) scale(${r3(Math.max(0.001, cmS) * k)})`,
     wait: r3(1 - Math.max(cOk, cNo)), ok: r3(cOk), no: r3(cNo),
     okTag: r3(0.6 + 0.4 * backOut(cOk)), noTag: r3(0.6 + 0.4 * backOut(cNo)),
+  };
+
+  /* Berechtigungen: die beiden Anfragen des Vertriebs-Agents. Die erste läuft nach dem Haken an Ebene 02
+     weiter bis ins Postfach, die zweite bekommt das Kreuz und bleibt an Ebene 02 stehen. */
+  const rSecond = p >= 3.61;                                        // welche der beiden Anfragen zu sehen ist
+  const rIn = rSecond ? seg(p, 3.62, 3.66) : seg(p, RIGHT_P[0], RIGHT_P[0] + 0.04);
+  const rDown = smooth(rSecond ? seg(p, 3.66, RIGHT_P[2] - 0.01) : seg(p, RIGHT_P[0] + 0.04, RIGHT_P[1] - 0.005));
+  const rOn = rSecond ? 0 : seg(p, RIGHT_P[1] + 0.03, 3.58);        // nur die erlaubte läuft weiter
+  const rOk = rSecond ? 0 : rqOk, rNo = rSecond ? seg(p, RIGHT_P[2], RIGHT_P[2] + 0.02) : 0;
+  const rS = (1 - seg(rOn, 0.8, 1)) * (0.7 + 0.3 * easeOut(rIn));
+  v.rq = {
+    op: rS > 0.01 ? r3(seg(rIn, 0, 0.6) * (rSecond ? rqOut : 1)) : 0,
+    tf: `translate(${r1(cx)} ${r1(rOn > 0 ? lerp(cyAt(plates[1].zt), cy0, smooth(rOn)) : lerp(cyAgent, cyAt(plates[1].zt), rDown))}) scale(${r3(Math.max(0.001, rS) * k)})`,
+    a: rSecond ? 0 : 1, b: rSecond ? 1 : 0, w: rSecond ? RQ_W[1] : RQ_W[0],
+    wait: r3(1 - Math.max(rOk, rNo)), ok: r3(rOk), no: r3(rNo),
+    okTag: r3(0.6 + 0.4 * backOut(rOk)), noTag: r3(0.6 + 0.4 * backOut(rNo)),
   };
 
   /* Trace: nummerierte Stationen */
